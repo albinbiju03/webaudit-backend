@@ -1,6 +1,10 @@
 import os
 from pathlib import Path
 import dj_database_url
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,9 +33,9 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "corsheaders.middleware.CorsMiddleware",  # Must be before CommonMiddleware
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
-    "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -59,9 +63,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# ---------------------------------------------------------------------------
-# DATABASE CONFIGURATION (Supports local fallback & Render cloud database)
-# ---------------------------------------------------------------------------
+# Database configuration
 DATABASES = {
     "default": dj_database_url.config(
         default=os.environ.get(
@@ -86,7 +88,9 @@ STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "https://webaudit-frontend.vercel.app")
+FRONTEND_URL = os.environ.get(
+    "FRONTEND_URL", "https://webaudit-frontend.vercel.app"
+)
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
@@ -94,10 +98,12 @@ CORS_ALLOWED_ORIGINS = [
     "https://webaudit-frontend.vercel.app",
 ]
 
+# Temporarily allow all for local testing (Remove this in production)
+CORS_ALLOW_ALL_ORIGINS = True
+
 if FRONTEND_URL not in CORS_ALLOWED_ORIGINS:
     CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
 
-# Optional production hardening.
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
@@ -106,6 +112,5 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
 
-# Optional local AI configuration.
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:7b")
