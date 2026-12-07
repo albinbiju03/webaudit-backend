@@ -1,23 +1,298 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WebAuditAI API</title>
+  <title>WEBAUDIT_OS // BACKEND_TERMINAL</title>
   <style>
-    body{margin:0;background:#070b14;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
-    main{max-width:650px;padding:40px;text-align:center}
-    .badge{display:inline-block;padding:8px 14px;border:1px solid #10b98155;border-radius:999px;color:#34d399;background:#10b98118}
-    h1{font-size:42px;margin:20px 0 10px}
-    p{color:#94a3b8;line-height:1.7}
-    code{color:#67e8f9}
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;700&display=swap');
+
+    :root {
+      --bg: #050505;
+      --fg: #00FF41;
+      --fg-dim: rgba(0, 255, 65, 0.5);
+      --border: #1a3323;
+      --danger: #ff3333;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--fg);
+      font-family: 'Fira Code', 'Courier New', Courier, monospace;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Retro Grid Background */
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+      z-index: -2;
+    }
+
+    /* CRT Scanline Effect */
+    body::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+      background-size: 100% 4px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    main {
+      width: 100%;
+      max-width: 800px;
+      padding: 40px;
+      border: 1px solid var(--border);
+      background: rgba(5, 5, 5, 0.85);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 0 30px rgba(0, 255, 65, 0.05);
+      position: relative;
+    }
+
+    /* Corner Accents */
+    main::before,
+    main::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--fg);
+      transition: 0.3s;
+    }
+
+    main::before {
+      top: -1px;
+      left: -1px;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    main::after {
+      bottom: -1px;
+      right: -1px;
+      border-left: none;
+      border-top: none;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 15px;
+      margin-bottom: 30px;
+      font-size: 12px;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin: 0 0 10px 0;
+      text-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid var(--fg);
+      color: var(--fg);
+      background: rgba(0, 255, 65, 0.1);
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 30px;
+      letter-spacing: 1px;
+    }
+
+    .status-badge span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: var(--fg);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .logs {
+      margin-bottom: 30px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #a3a3a3;
+    }
+
+    .logs p {
+      margin: 5px 0;
+    }
+
+    .logs .success {
+      color: var(--fg);
+    }
+
+    .endpoints {
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 30px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .endpoints h2 {
+      font-size: 14px;
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: var(--fg-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .endpoint-row {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .method {
+      color: #ffcc00;
+      width: 50px;
+      font-weight: bold;
+    }
+
+    .method.post {
+      color: #00bfff;
+    }
+
+    a {
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--fg-dim);
+      transition: all 0.2s;
+    }
+
+    a:hover {
+      background: var(--fg);
+      color: var(--bg);
+      border-bottom: 1px solid var(--fg);
+    }
+
+    .desc {
+      color: #666;
+      margin-left: auto;
+    }
+
+    footer {
+      font-size: 14px;
+      color: var(--fg-dim);
+      display: flex;
+      align-items: center;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 18px;
+      background: var(--fg);
+      margin-left: 8px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
   </style>
 </head>
+
 <body>
-<main>
-  <div class="badge">● API ONLINE</div>
-  <h1>WebAuditAI Backend</h1>
-  <p>The Django audit engine is running. Use <code>/api/health/</code> for health checks and <code>/api/analyze/</code> for website audits.</p>
-</main>
+
+  <main>
+    <header>
+      <span>WEBAUDIT_OS v4.2.0</span>
+      <span>NODE: BACKEND_API</span>
+    </header>
+
+    <h1>API_TERMINAL</h1>
+
+    <div class="status-badge">
+      <span></span> SYSTEM ONLINE
+    </div>
+
+    <div class="logs">
+      <p>> INITIALIZING CORE MODULES...</p>
+      <p>> CONNECTING TO POSTGRESQL DATABASE... <span class="success">[OK]</span></p>
+      <p>> LOADING DSA CRAWLER ENGINE... <span class="success">[OK]</span></p>
+      <p>> LINKING GROQ AI INFERENCE... <span class="success">[OK]</span></p>
+      <p class="success">> SYSTEM READY. AWAITING FRONTEND REQUESTS.</p>
+    </div>
+
+    <div class="endpoints">
+      <h2>Available Endpoints</h2>
+
+      <div class="endpoint-row">
+        <span class="method">GET</span>
+        <a href="/api/health/">/api/health/</a>
+        <span class="desc">Check server status & cache</span>
+      </div>
+
+      <div class="endpoint-row">
+        <span class="method post">POST</span>
+        <a href="/api/analyze/">/api/analyze/</a>
+        <span class="desc">Run full website audit</span>
+      </div>
+
+      <div class="endpoint-row">
+        <span class="method post">POST</span>
+        <a href="/api/ai-insights/">/api/ai-insights/</a>
+        <span class="desc">Generate AI action plan</span>
+      </div>
+    </div>
+
+    <footer>
+      root@webaudit:~$ <span class="cursor"></span>
+    </footer>
+  </main>
+
 </body>
+
 </html>
